@@ -82,14 +82,15 @@
       <li data-show="regular" hidden><b>Ready now?</b> Explorer $39/mo or Inventor $99/mo. <a href="index.html#pricing">See plans and join</a></li>
       <li>Season 1 is ready: 12 missions that unlock one at a time</li>
     </ul>
-    <form id="waitlist" action="https://formsubmit.co/hello@gunterbots.com" method="POST">
-      <input type="hidden" name="_subject" value="Robot Logic Lab starter challenge sign-up" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_captcha" value="false" />
-      <input type="hidden" name="_next" value="https://gunterbots.com/thanks.html" />
+    <form id="waitlist" method="post" onsubmit="return false">
       <input type="hidden" name="variant" id="variant" value="B-simple" />
       <input type="hidden" name="source" id="source" value="" />
       <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" />
+      <label>Year you were born
+        <select id="birth-year" required>
+          <option value="" selected>Choose a year</option>
+        </select>
+      </label>
       <label>Your name
         <input name="name" type="text" required autocomplete="name" placeholder="Your name" />
       </label>
@@ -107,11 +108,13 @@
         </select>
       </label>
       <label>Anything we should know? <span class="muted">(optional)</span>
-        <textarea name="note" rows="2" placeholder="Sentinel crew, homeschool, gift…"></textarea>
+        <textarea name="note" rows="2" placeholder="Sentinel crew, homeschool, gift… (no child's full name, please)"></textarea>
       </label>
-      <button class="btn" type="submit" id="submit-btn">Send me the challenge</button>
+      <button class="btn" type="submit" id="submit-btn" disabled>Send me the challenge</button>
       <p class="note">We email the account holder, not kids. <a href="privacy.html">Privacy</a> · <a href="/">Full story</a></p>
+      <div class="note" id="age-stop" style="display:none;font-size:1rem;color:var(--ink)">Thanks for wanting to build with us! Ask a parent or guardian to sign up, and you can do the challenge together.</div>
       <div class="err" id="form-err">The form didn't send. Email hello@gunterbots.com and we'll add you by hand.</div>
+      <noscript><p class="note">This form needs JavaScript. Or email hello@gunterbots.com and we'll add you by hand.</p></noscript>
     </form>
   </div>
   <script>
@@ -123,8 +126,26 @@
       var err = document.getElementById("form-err");
       var btn = document.getElementById("submit-btn");
       var loadedAt = Date.now();
+      // Neutral age question (COPPA). The year is checked here in the browser and never sent.
+      // Anyone who may be under 13 is asked to have a grown-up sign up, and nothing is sent.
+      var yearSel = document.getElementById("birth-year");
+      var ageStop = document.getElementById("age-stop");
+      var thisYear = new Date().getFullYear();
+      for (var y = thisYear; y >= thisYear - 100; y--) {
+        var o = document.createElement("option"); o.value = String(y); o.textContent = String(y); yearSel.appendChild(o);
+      }
+      function blockForAge() {
+        try { localStorage.setItem("rll_age_check", "under13"); } catch (x) {}
+        Array.prototype.forEach.call(form.querySelectorAll("label, button, .form-note, .note"), function (el) { el.style.display = "none"; });
+        ageStop.style.display = "block";
+      }
+      try { if (localStorage.getItem("rll_age_check") === "under13") blockForAge(); } catch (x) {}
+      btn.disabled = false;
+
       form.addEventListener("submit", function (e) {
         e.preventDefault();
+        if (!yearSel.value) { yearSel.focus(); return; }
+        if (thisYear - parseInt(yearSel.value, 10) <= 13) { blockForAge(); return; }
         // Spam trap: bots fill the hidden box within a second or two of loading. Password managers
         // sometimes fill it for real people too, so after a few seconds we just clear it and carry on.
         if (form._honey && form._honey.value) {
@@ -139,11 +160,10 @@
           builder: form.builder.value,
           note: form.note.value,
           variant: "B-simple",
-          source: src,
-          _subject: "Robot Logic Lab starter challenge sign-up"
+          source: src
         };
         // Same as the homepage: one form-encoded "no-cors" POST to n8n (no CORS preflight, so it
-        // is delivered), with FormSubmit as the backup only if n8n can't be reached at all.
+        // is delivered). If n8n can't be reached, the error note asks them to email us.
         var body = new URLSearchParams(data).toString();
         var formHeaders = { "Content-Type": "application/x-www-form-urlencoded" };
         function post(url, mode) {
@@ -157,7 +177,6 @@
           });
         }
         post("https://n8n.gunterbots.com/webhook/rll-waitlist", "no-cors")
-          .catch(function () { return post("https://formsubmit.co/ajax/hello@gunterbots.com", "cors"); })
           .then(function () { window.location.href = "thanks.html"; })
           .catch(function () {
             err.classList.add("show");
