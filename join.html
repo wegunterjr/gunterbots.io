@@ -177,7 +177,7 @@
           });
         }
         post("https://n8n.gunterbots.com/webhook/rll-waitlist", "no-cors")
-          .then(function () { window.location.href = "thanks.html"; })
+          .then(function () { window.location.href = "thanks.html" + (src ? "?src=" + encodeURIComponent(src) : ""); })
           .catch(function () {
             err.classList.add("show");
             btn.disabled = false;
@@ -186,6 +186,7 @@
       });
     })();
   </script>
+  <script src="count.js"></script>
   <script src="plans.js"></script>
 </body>
 </html>
