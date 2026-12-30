@@ -414,8 +414,8 @@
           <p class="pitch">One hands-on mission every week for kids 8 and up, and kids at heart. Start free in the simulator, then bring your robot to life at home.</p>
           <ul class="hero-facts"><li data-show="founding">From $29/month founding<span data-seats-line hidden> · <span data-seats-left>30</span> seats left</span></li><li data-show="regular" hidden>From $39/month</li><li>No kit needed to start</li><li>Live help available</li></ul>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#pricing"><span><span data-show="founding">Claim a founding seat</span><span data-show="regular" hidden>Join now</span></span></a>
-            <a class="btn btn-ghost" href="#try">Try a 10-minute mission</a>
+            <a class="btn btn-primary" href="mission.html">Try the first mission free</a>
+            <a class="btn btn-ghost" href="#pricing"><span><span data-show="founding">Claim a founding seat</span><span data-show="regular" hidden>Join now</span></span></a>
           </div>
           <p class="fine">Pay securely with Stripe; your login arrives by email a minute later. Not ready? <a href="#join" style="color:var(--accent)">Try the free 4-day challenge</a>. Already in the crew? <a href="https://learn.mgit.io/my/courses.php" style="color:var(--accent)">Member login</a>.</p>
         </div>
@@ -459,7 +459,7 @@ while True:
                 <span>▶ Run the simulator</span>
               </button>
             </div>
-            <p><a class="btn btn-ghost" href="https://makecode.microbit.org/_Jtx475E1AMvX" target="_blank" rel="noopener">Open it in MakeCode</a></p>
+            <p><a class="btn btn-ghost" data-count="open-makecode" href="https://makecode.microbit.org/_Jtx475E1AMvX" target="_blank" rel="noopener">Open it in MakeCode</a></p>
             <p class="muted">No computer handy? Be the robot: one person calls "beat, wait, beat, wait," and the other loops until they hear "stop."</p>
           </div>
         </div>
@@ -803,6 +803,7 @@ while True:
 
       var play = document.getElementById("sim-play");
       if (play) play.addEventListener("click", function () {
+        if (window.rllCount) window.rllCount("start-mission");
         var f = document.createElement("iframe");
         f.src = "https://makecode.microbit.org/---run?id=_Jtx475E1AMvX";
         f.title = "The heartbeat program running on a simulated micro:bit";
@@ -835,6 +836,7 @@ while True:
           
           note: form.note.value,
           variant: "A-story",
+          source: window.RLL_SRC || "",
           _subject: "Robot Logic Lab starter challenge sign-up"
         };
         // One form-encoded POST to n8n. It's a "simple" request, so there is no CORS preflight and
@@ -869,6 +871,7 @@ while True:
       });
     })();
   </script>
+  <script src="count.js"></script>
   <script src="plans.js"></script>
 </body>
 </html>
